@@ -1,0 +1,4 @@
+dbt-core==1.12.8
+dbt-bigquery==1.12.5
+ruff==0.17.8
+sqlfluff==4.6.1

@@ -1,0 +1,132 @@
+$ dbt build --exclude-resource-type unit_test
+11:20:15  Running with dbt=1.12.8
+11:20:15  Registered adapter: bigquery=1.12.5
+11:20:16  Found 1 seed, 9 models, 1 snapshot, 38 data tests, 4 sources, 570 macros, 3 unit tests
+11:20:16  
+11:20:16  Concurrency: 1 threads (target='sandbox')
+11:20:16  
+11:20:17  1 of 49 START seed file dw_reference.known_revenue_differences ................. [RUN]
+11:20:18  1 of 49 OK loaded seed file dw_reference.known_revenue_differences ............. [INSERT 4 in 0.22s]
+11:20:18  2 of 49 START test finance_numbers_are_loaded .................................. [RUN]
+11:20:18  2 of 49 WARN 1 finance_numbers_are_loaded ...................................... [WARN 1 in 0.30s]
+11:20:18  3 of 49 START test source_accepted_values_raw_cdc_orders_op__r__c__u__d ........ [RUN]
+11:20:18  3 of 49 PASS source_accepted_values_raw_cdc_orders_op__r__c__u__d .............. [PASS in 0.32s]
+11:20:18  4 of 49 START test source_accepted_values_raw_cdc_payments_op__r__c__u__d ...... [RUN]
+11:20:19  4 of 49 PASS source_accepted_values_raw_cdc_payments_op__r__c__u__d ............ [PASS in 0.29s]
+11:20:19  5 of 49 START test source_not_null_raw_cdc_orders_id ........................... [RUN]
+11:20:19  5 of 49 PASS source_not_null_raw_cdc_orders_id ................................. [PASS in 0.28s]
+11:20:19  6 of 49 START test source_not_null_raw_cdc_orders_ingested_at .................. [RUN]
+11:20:19  6 of 49 PASS source_not_null_raw_cdc_orders_ingested_at ........................ [PASS in 0.30s]
+11:20:19  7 of 49 START test source_not_null_raw_cdc_orders_lsn .......................... [RUN]
+11:20:19  7 of 49 PASS source_not_null_raw_cdc_orders_lsn ................................ [PASS in 0.30s]
+11:20:19  8 of 49 START test source_not_null_raw_cdc_payments_id ......................... [RUN]
+11:20:20  8 of 49 PASS source_not_null_raw_cdc_payments_id ............................... [PASS in 0.29s]
+11:20:20  9 of 49 START test source_not_null_raw_cdc_payments_ingested_at ................ [RUN]
+11:20:20  9 of 49 PASS source_not_null_raw_cdc_payments_ingested_at ...................... [PASS in 0.29s]
+11:20:20  10 of 49 START test source_not_null_raw_cdc_payments_lsn ....................... [RUN]
+11:20:20  10 of 49 PASS source_not_null_raw_cdc_payments_lsn ............................. [PASS in 0.29s]
+11:20:20  11 of 49 START test source_not_null_raw_customers_id ........................... [RUN]
+11:20:21  11 of 49 PASS source_not_null_raw_customers_id ................................. [PASS in 0.29s]
+11:20:21  12 of 49 START test source_not_null_raw_customers_is_test ...................... [RUN]
+11:20:21  12 of 49 PASS source_not_null_raw_customers_is_test ............................ [PASS in 0.30s]
+11:20:21  13 of 49 START test source_unique_raw_customers_id ............................. [RUN]
+11:20:21  13 of 49 PASS source_unique_raw_customers_id ................................... [PASS in 0.34s]
+11:20:21  14 of 49 START sql view model dw_staging.stg_order_events ...................... [RUN]
+11:20:22  14 of 49 OK created sql view model dw_staging.stg_order_events ................. [CREATE VIEW in 0.26s]
+11:20:22  15 of 49 START sql view model dw_staging.stg_payment_events .................... [RUN]
+11:20:22  15 of 49 OK created sql view model dw_staging.stg_payment_events ............... [CREATE VIEW in 0.17s]
+11:20:22  16 of 49 START sql view model dw_staging.stg_customers ......................... [RUN]
+11:20:22  16 of 49 OK created sql view model dw_staging.stg_customers .................... [CREATE VIEW in 0.16s]
+11:20:22  17 of 49 START snapshot dw_restricted.customers_snapshot ....................... [RUN]
+11:20:23  17 of 49 OK snapshotted dw_restricted.customers_snapshot ....................... [CREATE TABLE (500.0 rows, None processed) in 0.73s]
+11:20:23  18 of 49 START sql incremental model dw_core.orders_current .................... [RUN]
+11:20:23  18 of 49 OK created sql incremental model dw_core.orders_current ............... [CREATE TABLE (1.8k rows, None processed) in 0.28s]
+11:20:23  19 of 49 START sql incremental model dw_core.payments_current .................. [RUN]
+11:20:23  19 of 49 OK created sql incremental model dw_core.payments_current ............. [CREATE TABLE (2.1k rows, None processed) in 0.24s]
+11:20:23  20 of 49 START sql view model dw_restricted.customers_history_pii .............. [RUN]
+11:20:23  20 of 49 OK created sql view model dw_restricted.customers_history_pii ......... [CREATE VIEW in 0.16s]
+11:20:23  21 of 49 START test accepted_values_orders_current_order_status__placed__shipped__completed__return_pending__returned  [RUN]
+11:20:24  21 of 49 PASS accepted_values_orders_current_order_status__placed__shipped__completed__return_pending__returned  [PASS in 0.32s]
+11:20:24  22 of 49 START test not_null_orders_current_created_at ......................... [RUN]
+11:20:24  22 of 49 PASS not_null_orders_current_created_at ............................... [PASS in 0.29s]
+11:20:24  23 of 49 START test not_null_orders_current_order_id ........................... [RUN]
+11:20:24  23 of 49 PASS not_null_orders_current_order_id ................................. [PASS in 0.30s]
+11:20:24  24 of 49 START test not_null_orders_current_order_status ....................... [RUN]
+11:20:25  24 of 49 PASS not_null_orders_current_order_status ............................. [PASS in 0.30s]
+11:20:25  25 of 49 START test relationships_orders_current_customer_id__customer_id__ref_stg_customers_  [RUN]
+11:20:25  25 of 49 WARN 2 relationships_orders_current_customer_id__customer_id__ref_stg_customers_  [WARN 2 in 0.81s]
+11:20:25  26 of 49 START test unique_orders_current_order_id ............................. [RUN]
+11:20:26  26 of 49 PASS unique_orders_current_order_id ................................... [PASS in 0.31s]
+11:20:26  27 of 49 START test accepted_values_payments_current_payment_method__credit_card__bank_transfer__coupon__gift_card__apple_pay  [RUN]
+11:20:26  27 of 49 PASS accepted_values_payments_current_payment_method__credit_card__bank_transfer__coupon__gift_card__apple_pay  [PASS in 0.32s]
+11:20:26  28 of 49 START test accepted_values_payments_current_payment_status__pending__success__failed  [RUN]
+11:20:26  28 of 49 PASS accepted_values_payments_current_payment_status__pending__success__failed  [PASS in 0.32s]
+11:20:26  29 of 49 START test not_null_payments_current_amount_cents ..................... [RUN]
+11:20:27  29 of 49 PASS not_null_payments_current_amount_cents ........................... [PASS in 0.31s]
+11:20:27  30 of 49 START test not_null_payments_current_payment_id ....................... [RUN]
+11:20:27  30 of 49 PASS not_null_payments_current_payment_id ............................. [PASS in 0.30s]
+11:20:27  31 of 49 START test not_null_payments_current_payment_status ................... [RUN]
+11:20:27  31 of 49 PASS not_null_payments_current_payment_status ......................... [PASS in 0.30s]
+11:20:27  32 of 49 START test orders_have_a_payment ...................................... [RUN]
+11:20:30  32 of 49 WARN 66 orders_have_a_payment ......................................... [WARN 66 in 2.39s]
+11:20:30  33 of 49 START test relationships_payments_current_order_id__order_id__ref_orders_current_  [RUN]
+11:20:32  33 of 49 WARN 3 relationships_payments_current_order_id__order_id__ref_orders_current_  [WARN 3 in 2.48s]
+11:20:32  34 of 49 START test unique_payments_current_payment_id ......................... [RUN]
+11:20:32  34 of 49 PASS unique_payments_current_payment_id ............................... [PASS in 0.33s]
+11:20:32  35 of 49 START sql table model dw_core.customers_history ....................... [RUN]
+11:20:33  35 of 49 OK created sql table model dw_core.customers_history .................. [CREATE TABLE (500.0 rows, None processed) in 0.20s]
+11:20:33  36 of 49 START sql table model dw_marts.revenue_payments ....................... [RUN]
+11:20:36  36 of 49 OK created sql table model dw_marts.revenue_payments .................. [CREATE TABLE (2.1k rows, None processed) in 2.93s]
+11:20:36  37 of 49 START test customer_versions_do_not_overlap ........................... [RUN]
+11:20:37  37 of 49 PASS customer_versions_do_not_overlap ................................. [PASS in 1.22s]
+11:20:37  38 of 49 START test not_null_customers_history_customer_id ..................... [RUN]
+11:20:37  38 of 49 PASS not_null_customers_history_customer_id ........................... [PASS in 0.30s]
+11:20:37  39 of 49 START test unique_customers_history_customer_id ....................... [RUN]
+11:20:37  39 of 49 PASS unique_customers_history_customer_id ............................. [PASS in 0.31s]
+11:20:37  40 of 49 START test not_negative_revenue_payments_amount_cents ................. [RUN]
+11:20:38  40 of 49 PASS not_negative_revenue_payments_amount_cents ....................... [PASS in 0.31s]
+11:20:38  41 of 49 START test not_null_revenue_payments_payment_id ....................... [RUN]
+11:20:38  41 of 49 PASS not_null_revenue_payments_payment_id ............................. [PASS in 0.31s]
+11:20:38  42 of 49 START test unique_revenue_payments_payment_id ......................... [RUN]
+11:20:38  42 of 49 PASS unique_revenue_payments_payment_id ............................... [PASS in 0.32s]
+11:20:38  43 of 49 START sql table model dw_marts.daily_revenue .......................... [RUN]
+11:20:39  [WARNING]: Detected columns with numeric type and unspecified precision/scale, this can lead to unintended rounding: ['amount']`
+11:20:39  43 of 49 OK created sql table model dw_marts.daily_revenue ..................... [CREATE TABLE (105.0 rows, None processed) in 0.62s]
+11:20:39  44 of 49 START test daily_revenue_matches_finance .............................. [RUN]
+11:20:39  44 of 49 PASS daily_revenue_matches_finance .................................... [PASS in 0.32s]
+11:20:39  45 of 49 START test no_pii_outside_restricted .................................. [RUN]
+11:20:40  45 of 49 PASS no_pii_outside_restricted ........................................ [PASS in 0.32s]
+11:20:40  46 of 49 START test not_null_daily_revenue_amount .............................. [RUN]
+11:20:40  46 of 49 PASS not_null_daily_revenue_amount .................................... [PASS in 0.32s]
+11:20:40  47 of 49 START test not_null_daily_revenue_order_date .......................... [RUN]
+11:20:40  47 of 49 PASS not_null_daily_revenue_order_date ................................ [PASS in 0.32s]
+11:20:40  48 of 49 START test not_null_daily_revenue_payment_method ...................... [RUN]
+11:20:41  48 of 49 PASS not_null_daily_revenue_payment_method ............................ [PASS in 0.33s]
+11:20:41  49 of 49 START test unique_combination_daily_revenue_order_date__payment_method  [RUN]
+11:20:41  49 of 49 PASS unique_combination_daily_revenue_order_date__payment_method ...... [PASS in 0.32s]
+11:20:41  
+11:20:41  Finished running 2 incremental models, 1 seed, 1 snapshot, 3 table models, 38 data tests, 4 view models in 0 hours 0 minutes and 24.57 seconds (24.57s).
+11:20:41  
+11:20:41  Completed with 4 warnings:
+11:20:41  
+11:20:41  [WARNING]: in test finance_numbers_are_loaded (tests/finance_numbers_are_loaded.sql)
+11:20:41  [WARNING]: Got 1 result, configured to warn if != 0
+11:20:41  
+11:20:41    compiled code at ./.sandbox/incremental/target/compiled/jaffle_shop/tests/finance_numbers_are_loaded.sql
+11:20:41  
+11:20:41  [WARNING]: in test relationships_orders_current_customer_id__customer_id__ref_stg_customers_ (models/core/_core.yml)
+11:20:41  [WARNING]: Got 2 results, configured to warn if != 0
+11:20:41  
+11:20:41    compiled code at ./.sandbox/incremental/target/compiled/jaffle_shop/models/core/_core.yml/relationships_orders_current_f9d222bea58f0bde4fc8fd30136384dd.sql
+11:20:41  
+11:20:41  [WARNING]: in test orders_have_a_payment (tests/orders_have_a_payment.sql)
+11:20:41  [WARNING]: Got 66 results, configured to warn if != 0
+11:20:41  
+11:20:41    compiled code at ./.sandbox/incremental/target/compiled/jaffle_shop/tests/orders_have_a_payment.sql
+11:20:41  
+11:20:41  [WARNING]: in test relationships_payments_current_order_id__order_id__ref_orders_current_ (models/core/_core.yml)
+11:20:41  [WARNING]: Got 3 results, configured to warn if != 0
+11:20:41  
+11:20:41    compiled code at ./.sandbox/incremental/target/compiled/jaffle_shop/models/core/_core.yml/relationships_payments_current_86263a234c893672e232ee499b5d5008.sql
+11:20:41  
+11:20:41  Done. PASS=45 WARN=4 ERROR=0 SKIP=0 NO-OP=0 REUSED=0 TOTAL=49

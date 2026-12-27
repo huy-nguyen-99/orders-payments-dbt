@@ -1,0 +1,9 @@
+version: 2
+
+models:
+  - name: stg_order_events
+    description: Order CDC events, one row per landed event (repeats included).
+  - name: stg_payment_events
+    description: Payment CDC events, one row per landed event (repeats included).
+  - name: stg_customers
+    description: Latest customer export, no PII.

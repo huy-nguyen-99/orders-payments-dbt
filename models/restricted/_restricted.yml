@@ -1,0 +1,10 @@
+version: 2
+
+models:
+  - name: customers_history_pii
+    description: One row per version of a customer, with PII in plain text.
+    columns:
+      - {name: first_name, config: {meta: {pii: true}}}
+      - {name: last_name, config: {meta: {pii: true}}}
+      - {name: email, config: {meta: {pii: true}}}
+      - {name: phone, config: {meta: {pii: true}}}

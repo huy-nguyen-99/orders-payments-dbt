@@ -1,0 +1,85 @@
+version: 2
+
+models:
+  - name: revenue_payments
+    description: One row per live payment, with why it is or is not revenue. Use it to explain a daily number.
+    columns:
+      - name: payment_id
+        description: One row per payment that is not deleted.
+        data_tests: [unique, not_null]
+      - name: amount_cents
+        description: Amount in cents.
+        data_tests:
+          - not_negative:
+              config: {severity: warn, where: "exclusion_reason is null"}
+      - name: order_id
+        description: The order this payment is for.
+      - name: customer_id
+        description: Who ordered. Empty when the order is deleted or missing.
+      - name: order_date
+        description: UTC date the order was created, not the date it was paid.
+      - name: payment_method
+        description: How it was paid.
+      - name: gateway
+        description: Payment provider, when known.
+      - name: exclusion_reason
+        description: The first of Finance's rules that leaves this payment out. Empty means it counts as revenue.
+
+  - name: daily_revenue
+    description: Revenue in dollars by UTC order date and payment method, using Finance's rules.
+    config:
+      # Finance depends on these names and types: the build fails if the SQL no longer returns them.
+      contract: {enforced: true}
+    data_tests:
+      - unique_combination:
+          arguments: {columns: [order_date, payment_method]}
+    columns:
+      - name: order_date
+        data_type: date
+        description: UTC date the order was created.
+        data_tests: [not_null]
+      - name: payment_method
+        data_type: string
+        description: How it was paid.
+        data_tests: [not_null]
+      - name: order_count
+        data_type: int64
+        description: Distinct orders. Do not add up across methods, as one order can use several.
+      - name: amount
+        data_type: numeric
+        description: Revenue in dollars.
+        data_tests: [not_null]
+
+unit_tests:
+  - name: finance_rules_decide_what_counts
+    model: revenue_payments
+    given:
+      - input: ref('orders_current')
+        rows:
+          - {order_id: 1, customer_id: 1, order_status: completed, is_deleted: false, created_at: "2018-04-10 23:59:59+00"}
+          - {order_id: 2, customer_id: 1, order_status: returned, is_deleted: false, created_at: "2018-04-10 10:00:00+00"}
+          - {order_id: 3, customer_id: null, order_status: null, is_deleted: true, created_at: null}
+          - {order_id: 4, customer_id: 9, order_status: completed, is_deleted: false, created_at: "2018-04-10 10:00:00+00"}
+          - {order_id: 5, customer_id: 900, order_status: return_pending, is_deleted: false, created_at: "2018-04-10 10:00:00+00"}
+      - input: ref('payments_current')
+        rows:
+          - {payment_id: 1, order_id: 1, payment_status: success, is_deleted: false}
+          - {payment_id: 2, order_id: 1, payment_status: failed, is_deleted: false}
+          - {payment_id: 3, order_id: 2, payment_status: success, is_deleted: false}
+          - {payment_id: 4, order_id: 3, payment_status: success, is_deleted: false}
+          - {payment_id: 5, order_id: 4, payment_status: success, is_deleted: false}
+          - {payment_id: 6, order_id: 5, payment_status: success, is_deleted: false}
+          - {payment_id: 7, order_id: 1, payment_status: null, is_deleted: false}
+      - input: ref('stg_customers')
+        rows:
+          - {customer_id: 1, is_test: false}
+          - {customer_id: 9, is_test: true}
+    expect:
+      rows:
+        - {payment_id: 1, order_date: "2018-04-10", exclusion_reason: null}
+        - {payment_id: 2, order_date: "2018-04-10", exclusion_reason: payment not successful}
+        - {payment_id: 3, order_date: "2018-04-10", exclusion_reason: order returned}
+        - {payment_id: 4, order_date: null, exclusion_reason: order deleted}
+        - {payment_id: 5, order_date: "2018-04-10", exclusion_reason: test customer}
+        - {payment_id: 6, order_date: "2018-04-10", exclusion_reason: null}
+        - {payment_id: 7, order_date: "2018-04-10", exclusion_reason: payment not successful}

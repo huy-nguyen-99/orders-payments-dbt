@@ -1,0 +1,4 @@
+# SQLFluff cannot read dbt's {% snapshot %} tag
+snapshots/
+# SQL built in a loop from dbt's target
+tests/no_pii_outside_restricted.sql

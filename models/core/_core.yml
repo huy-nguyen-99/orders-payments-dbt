@@ -1,0 +1,141 @@
+version: 2
+
+models:
+  - name: orders_current
+    description: >
+      One row per order, in its latest state. A deleted order stays as a row with is_deleted = true and its other
+      values empty, so a late event cannot bring it back.
+    columns:
+      - name: order_id
+        description: The order's id in the app database.
+        data_tests: [unique, not_null]
+      - name: order_status
+        description: Latest status. Empty when deleted.
+        data_tests:
+          - accepted_values:
+              arguments: {values: [placed, shipped, completed, return_pending, returned]}
+          - not_null: {config: {where: "not is_deleted"}}
+      - name: created_at
+        description: When the order was created (UTC). Empty when deleted.
+        data_tests:
+          - not_null: {config: {where: "not is_deleted"}}
+      - name: customer_id
+        description: Who ordered. Empty when deleted.
+        data_tests:
+          - relationships:
+              arguments: {to: ref('stg_customers'), field: customer_id}
+              config: {severity: warn}
+      - name: updated_at
+        description: When the app last changed the record (UTC). Empty when deleted.
+      - name: is_deleted
+        description: True when the latest change is a delete. The row is kept on purpose.
+      - name: lsn
+        description: Position of the applied change in the database log. Only a higher one can replace this row.
+      - name: ingested_at
+        description: When the applied change landed in the warehouse (UTC). Its maximum is where the next run starts.
+
+  - name: payments_current
+    description: One row per payment, in its latest state. Amounts are in cents.
+    columns:
+      - name: payment_id
+        description: The payment's id in the app database.
+        data_tests: [unique, not_null]
+      - name: payment_status
+        description: Latest status. Only success can count as revenue.
+        data_tests:
+          - accepted_values:
+              arguments: {values: [pending, success, failed]}
+          - not_null: {config: {where: "not is_deleted"}}
+      - name: payment_method
+        description: How it was paid.
+        data_tests:
+          - accepted_values:
+              arguments: {values: [credit_card, bank_transfer, coupon, gift_card, apple_pay]}
+              config: {severity: warn}
+      - name: amount_cents
+        description: Amount in cents. Can be negative.
+        data_tests:
+          - not_null: {config: {where: "not is_deleted"}}
+      - name: order_id
+        description: The order this payment is for.
+        data_tests:
+          - relationships:
+              arguments: {to: ref('orders_current'), field: order_id}
+              config: {severity: warn}
+      - name: gateway
+        description: Payment provider. Empty for payments last changed before the source added the column.
+      - name: created_at
+        description: When the payment was created (UTC). Revenue uses the order's date, not this one.
+      - name: updated_at
+        description: When the app last changed the record (UTC). Empty when deleted.
+      - name: is_deleted
+        description: True when the latest change is a delete. The row is kept on purpose.
+      - name: lsn
+        description: Position of the applied change in the database log. Only a higher one can replace this row.
+      - name: ingested_at
+        description: When the applied change landed in the warehouse (UTC). Its maximum is where the next run starts.
+
+  - name: customers_history
+    description: One row per version of a customer (SCD2), no readable PII.
+    columns:
+      - name: customer_id
+        description: The customer's id in the app database. Repeats, once per version.
+        data_tests:
+          - not_null
+          - unique: {config: {where: "is_current"}}
+      - name: is_test
+        description: True for test accounts.
+      - name: email_hash
+        description: Salted hash of the email. Shows that it changed, not what it is.
+      - name: phone_hash
+        description: Salted hash of the phone number.
+      - name: created_at
+        description: When the customer was created (UTC).
+      - name: valid_from
+        description: When this version started (UTC).
+      - name: valid_to
+        description: When the next version replaced it (UTC). Empty for the current version.
+      - name: is_current
+        description: True for the latest version.
+
+unit_tests:
+  - name: late_and_repeated_order_events_do_not_undo_newer_state
+    model: orders_current
+    overrides:
+      macros: {is_incremental: true}
+    given:
+      - input: this
+        rows:
+          - {order_id: 1, order_status: completed, lsn: 30, ingested_at: "2018-04-13 10:00:00+00", is_deleted: false}
+          - {order_id: 2, order_status: null, lsn: 30, ingested_at: "2018-04-13 10:00:00+00", is_deleted: true}
+          - {order_id: 3, order_status: placed, lsn: 10, ingested_at: "2018-04-13 10:00:00+00", is_deleted: false}
+      - input: ref('stg_order_events')
+        rows:
+          # older than what is stored: ignored
+          - {order_id: 1, order_status: shipped, lsn: 20, ingested_at: "2018-04-14 10:00:00+00", is_deleted: false, kafka_offset: 1}
+          # late update of a deleted order: must not bring it back
+          - {order_id: 2, order_status: completed, lsn: 20, ingested_at: "2018-04-14 10:00:00+00", is_deleted: false, kafka_offset: 2}
+          # repeated, and the oldest change arrives last: highest lsn, once
+          - {order_id: 3, order_status: completed, lsn: 30, ingested_at: "2018-04-14 10:00:00+00", is_deleted: false, kafka_offset: 3}
+          - {order_id: 3, order_status: shipped, lsn: 20, ingested_at: "2018-04-14 12:00:00+00", is_deleted: false, kafka_offset: 5}
+          - {order_id: 3, order_status: completed, lsn: 30, ingested_at: "2018-04-14 11:00:00+00", is_deleted: false, kafka_offset: 4}
+          # new order
+          - {order_id: 4, order_status: placed, lsn: 40, ingested_at: "2018-04-14 10:00:00+00", is_deleted: false, kafka_offset: 6}
+    expect:
+      rows:
+        - {order_id: 3, order_status: completed, lsn: 30, is_deleted: false}
+        - {order_id: 4, order_status: placed, lsn: 40, is_deleted: false}
+
+  - name: first_payments_after_an_empty_build_are_read
+    model: payments_current
+    overrides:
+      macros: {is_incremental: true}
+    given:
+      - input: this
+        rows: []
+      - input: ref('stg_payment_events')
+        rows:
+          - {payment_id: 1, payment_status: success, lsn: 10, ingested_at: "2018-04-14 10:00:00+00", is_deleted: false, kafka_offset: 1}
+    expect:
+      rows:
+        - {payment_id: 1, payment_status: success, lsn: 10}

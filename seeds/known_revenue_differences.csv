@@ -1,0 +1,5 @@
+order_date,payment_method,order_count_diff,amount_diff,reason
+2018-04-13,bank_transfer,-10,-131.00,Payment events 10:00-14:00 UTC never reached Kafka
+2018-04-13,coupon,-9,-139.00,Payment events 10:00-14:00 UTC never reached Kafka
+2018-04-13,credit_card,-39,-1224.00,Payment events 10:00-14:00 UTC never reached Kafka
+2018-04-13,gift_card,-10,-265.00,Payment events 10:00-14:00 UTC never reached Kafka

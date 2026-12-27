@@ -1,0 +1,10 @@
+.venv/
+.sandbox/
+target/
+logs/
+dbt_packages/
+.user.yml
+.DS_Store
+__pycache__/
+.env
+.ruff_cache/

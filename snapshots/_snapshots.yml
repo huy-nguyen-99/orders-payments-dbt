@@ -1,0 +1,7 @@
+version: 2
+
+snapshots:
+  - name: customers_snapshot
+    description: >
+      Every version of a customer seen in the daily exports (SCD2). Contains PII. It cannot be rebuilt from raw, which
+      keeps only the latest export, so never drop it.

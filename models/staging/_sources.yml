@@ -1,0 +1,38 @@
+version: 2
+
+sources:
+  - name: raw
+    schema: raw
+    description: Landed as is by sandbox/load_raw.py. CDC tables are append-only; customers is replaced daily.
+    tables:
+      - name: cdc_orders
+        description: One row per change to an order. Can be late, repeated or out of order.
+        columns:
+          - name: id
+            data_tests: [not_null]
+          - name: op
+            data_tests: [{accepted_values: {arguments: {values: [r, c, u, d]}}}]
+          - name: lsn
+            data_tests: [not_null]
+          - name: ingested_at
+            data_tests: [not_null]
+      - name: cdc_payments
+        description: One row per change to a payment. Can be late, repeated or out of order.
+        columns:
+          - name: id
+            data_tests: [not_null]
+          - name: op
+            data_tests: [{accepted_values: {arguments: {values: [r, c, u, d]}}}]
+          - name: lsn
+            data_tests: [not_null]
+          - name: ingested_at
+            data_tests: [not_null]
+      - name: customers
+        description: Contains PII (first_name, last_name, email, phone).
+        columns:
+          - name: id
+            data_tests: [unique, not_null]
+          - name: is_test
+            data_tests: [not_null]
+      - name: finance_daily_revenue
+        description: Finance's own numbers, the truth we reconcile to. Empty until batch 2, as it covers to 16 Apr.

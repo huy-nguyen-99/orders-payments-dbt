@@ -1,0 +1,8 @@
+Incremental (batch 1, then batch 2) against a full refresh on all the data:
+EQUAL  dw_core.orders_current: 3055 and 3055 rows
+EQUAL  dw_core.payments_current: 3633 and 3633 rows
+EQUAL  dw_marts.daily_revenue: 120 and 120 rows
+Built once more with no new data:
+EQUAL  dw_core.orders_current: 3055 and 3055 rows
+EQUAL  dw_core.payments_current: 3633 and 3633 rows
+EQUAL  dw_marts.daily_revenue: 120 and 120 rows

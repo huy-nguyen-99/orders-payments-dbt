@@ -1,0 +1,19 @@
+$ dbt test --select test_type:unit
+11:21:00  Running with dbt=1.12.8
+11:21:01  Registered adapter: bigquery=1.12.5
+11:21:01  Found 1 seed, 9 models, 1 snapshot, 38 data tests, 4 sources, 570 macros, 3 unit tests
+11:21:01  
+11:21:01  Concurrency: 1 threads (target='sandbox')
+11:21:01  
+11:21:01  1 of 3 START unit_test orders_current::late_and_repeated_order_events_do_not_undo_newer_state  [RUN]
+11:21:02  1 of 3 PASS orders_current::late_and_repeated_order_events_do_not_undo_newer_state  [PASS in 1.06s]
+11:21:02  2 of 3 START unit_test payments_current::first_payments_after_an_empty_build_are_read  [RUN]
+11:21:04  2 of 3 PASS payments_current::first_payments_after_an_empty_build_are_read ..... [PASS in 1.03s]
+11:21:04  3 of 3 START unit_test revenue_payments::finance_rules_decide_what_counts ...... [RUN]
+11:21:05  3 of 3 PASS revenue_payments::finance_rules_decide_what_counts ................. [PASS in 1.06s]
+11:21:05  
+11:21:05  Finished running 3 unit tests in 0 hours 0 minutes and 3.31 seconds (3.31s).
+11:21:05  
+11:21:05  Completed successfully
+11:21:05  
+11:21:05  Done. PASS=3 WARN=0 ERROR=0 SKIP=0 NO-OP=0 REUSED=0 TOTAL=3

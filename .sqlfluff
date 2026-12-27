@@ -1,0 +1,17 @@
+[sqlfluff]
+dialect = bigquery
+templater = jinja
+max_line_length = 120
+# ST06 wants plain columns before calculated ones. We keep related columns together instead.
+exclude_rules = ST06
+
+[sqlfluff:indentation]
+tab_space_size = 2
+
+[sqlfluff:templater:jinja]
+apply_dbt_builtins = True
+load_macros_from_path = macros
+
+# dbt functions that SQLFluff does not know. The values are placeholders: nothing is run.
+[sqlfluff:templater:jinja:macros]
+env_var = {% macro env_var(name, default='') %}placeholder{% endmacro %}

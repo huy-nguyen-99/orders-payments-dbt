@@ -1,0 +1,7 @@
+version: 2
+
+seeds:
+  - name: known_revenue_differences
+    description: Explained differences (ours minus Finance's). Remove a row once its cause is fixed.
+    config:
+      column_types: {order_date: DATE, order_count_diff: INTEGER, amount_diff: NUMERIC}

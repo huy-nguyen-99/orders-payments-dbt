@@ -1,0 +1,25 @@
+# The default target can only reach this machine: loopback address, fake project, fake token.
+jaffle_shop:
+  target: sandbox
+  outputs:
+    sandbox:
+      type: bigquery
+      method: oauth-secrets
+      token: not-a-real-token
+      project: local-sandbox
+      dataset: dw
+      location: US
+      threads: 1
+      job_retries: 0
+      job_execution_timeout_seconds: 30
+      api_endpoint: "http://127.0.0.1:{{ env_var('SANDBOX_PORT', '9050') }}"
+
+    # Real BigQuery. Never the default: needs --target bigquery and an explicit project.
+    bigquery:
+      type: bigquery
+      method: oauth
+      project: "{{ env_var('DBT_BQ_PROJECT', '') }}"
+      dataset: dw
+      location: "{{ env_var('DBT_BQ_LOCATION', 'US') }}"
+      threads: 4
+      maximum_bytes_billed: 1073741824
